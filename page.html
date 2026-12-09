@@ -1,0 +1,138 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#000000">
+  <title>تواصل معنا</title>
+  <style>
+    :root { --wa: #16a34a; --wa-dark: #15803d; }
+    * { box-sizing: border-box; }
+    html, body { margin: 0; background: #0b0b0b; min-height: 100dvh; }
+    body { font-family: system-ui, -apple-system, "Segoe UI", Tahoma, sans-serif; color: #fff; -webkit-tap-highlight-color: transparent; }
+    main { max-width: 560px; margin: 0 auto; min-height: 100dvh; background: #000; position: relative; overflow: hidden; }
+    .backdrop { position: fixed; inset: -40px; background: center / cover no-repeat; filter: blur(30px) brightness(.55); z-index: -1; }
+    .hero { display: block; width: 100%; min-height: 100vh; min-height: 100dvh; object-fit: cover; object-position: top; cursor: pointer; }
+    .loading { min-height: 100dvh; display: grid; place-items: center; }
+    .spinner { width: 36px; height: 36px; border: 3px solid rgb(255 255 255 / .2); border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .cta-wrap { position: fixed; top: 0; bottom: 0; left: 50%; transform: translateX(-50%); width: 100%; max-width: 560px; pointer-events: none; z-index: 10; }
+    .cta { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; display: flex; align-items: center; justify-content: center; gap: 10px; min-height: 58px; padding: 0 14px; white-space: nowrap; border: 0; border-radius: 16px; background: var(--wa); color: #fff; font: inherit; font-size: 1.15rem; font-weight: 700; cursor: pointer; text-decoration: none; box-shadow: 0 8px 24px rgb(22 163 74 / .45); animation: pulse 2s ease-in-out infinite; transition: background-color .15s, transform .1s; }
+    .cta:hover { background: var(--wa-dark); }
+    .cta:active { transform: translate(-50%, -50%) scale(.98); }
+    .cta:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .cta svg { width: 26px; height: 26px; flex: none; }
+    @keyframes pulse { 0%, 100% { box-shadow: 0 8px 24px rgb(22 163 74 / .45), 0 0 0 0 rgb(22 163 74 / .5); } 50% { box-shadow: 0 8px 24px rgb(22 163 74 / .45), 0 0 0 10px rgb(22 163 74 / 0); } }
+    .msg { min-height: 100dvh; display: grid; place-items: center; text-align: center; padding: 24px; color: #cbd5e1; }
+    .msg h1 { color: #fff; font-size: 1.3rem; margin: 0 0 6px; }
+    @media (prefers-reduced-motion: reduce) { .cta, .spinner { animation: none; } }
+  </style>
+  <script src="/config.js"></script>
+</head>
+<body>
+  <main id="root"><div class="loading" aria-label="جاري التحميل"><div class="spinner"></div></div></main>
+  <noscript><p style="text-align:center;color:#fff">فعّل JavaScript لعرض الصفحة.</p></noscript>
+
+<script>
+(function () {
+  var cfg = window.APP_CONFIG || {};
+  var root = document.getElementById("root");
+  var WA_ICON = '<svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16.04 3C9.4 3 4 8.38 4 15c0 2.3.65 4.45 1.78 6.28L4 29l7.93-1.74A12.03 12.03 0 0 0 16.04 27C22.67 27 28 21.62 28 15S22.67 3 16.04 3Zm0 21.8c-1.86 0-3.6-.5-5.1-1.38l-.37-.22-4.7 1.03 1.05-4.56-.24-.39A9.73 9.73 0 0 1 6.3 15c0-5.38 4.37-9.76 9.74-9.76 5.37 0 9.7 4.38 9.7 9.76 0 5.37-4.33 9.8-9.7 9.8Zm5.34-7.3c-.29-.15-1.73-.85-2-.95-.27-.1-.46-.15-.66.15-.2.29-.76.94-.93 1.13-.17.2-.34.22-.63.07-.29-.15-1.23-.45-2.35-1.45a8.8 8.8 0 0 1-1.62-2.02c-.17-.29-.02-.45.13-.6.13-.13.29-.34.44-.51.15-.17.2-.29.29-.49.1-.2.05-.37-.02-.51-.08-.15-.66-1.58-.9-2.17-.24-.57-.48-.49-.66-.5h-.56c-.2 0-.51.07-.78.37-.27.29-1.02 1-1.02 2.43 0 1.43 1.05 2.82 1.2 3.01.14.2 2.06 3.15 5 4.42.7.3 1.24.48 1.67.62.7.22 1.34.19 1.84.12.56-.08 1.73-.7 1.97-1.39.24-.68.24-1.27.17-1.39-.07-.12-.27-.2-.56-.34Z"/></svg>';
+
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+
+  function num(v, def, min, max) { v = Number(v); if (!isFinite(v)) v = def; return Math.min(max, Math.max(min, v)); }
+
+  function message(title, text) {
+    root.innerHTML = '<div class="msg"><div><h1>' + esc(title) + "</h1><p>" + esc(text) + "</p></div></div>";
+  }
+
+  // slug from /<slug> or ?p=<slug>
+  var slug = (new URLSearchParams(location.search).get("p") || location.pathname.split("/").filter(Boolean)[0] || "").toLowerCase();
+  if (!/^[a-z0-9-]{3,40}$/.test(slug)) return message("الصفحة غير موجودة", "تأكد من الرابط.");
+  if (!cfg.SUPABASE_URL || /YOUR-/.test(cfg.SUPABASE_URL + cfg.SUPABASE_ANON_KEY)) return message("الإعداد غير مكتمل", "أضف بيانات Supabase في config.js");
+
+  var url = cfg.SUPABASE_URL + "/rest/v1/landing_pages?select=slug,image_url,whatsapp,whatsapp_message,button_text,btn_x,btn_y,btn_w,snap_pixel_id,tiktok_pixel_id,meta_pixel_id&slug=eq." + encodeURIComponent(slug) + "&is_active=eq.true&limit=1";
+  fetch(url, { headers: { apikey: cfg.SUPABASE_ANON_KEY, Authorization: "Bearer " + cfg.SUPABASE_ANON_KEY } })
+    .then(function (r) { if (!r.ok) throw new Error(r.status); return r.json(); })
+    .then(function (rows) {
+      if (!rows || !rows[0]) return message("الصفحة غير متاحة", "هذه الصفحة غير موجودة أو موقوفة حالياً.");
+      render(rows[0]);
+    })
+    .catch(function () { message("تعذّر تحميل الصفحة", "تحقق من اتصالك وأعد المحاولة."); });
+
+  function render(p) {
+    var wa = "https://wa.me/" + p.whatsapp + (p.whatsapp_message ? "?text=" + encodeURIComponent(p.whatsapp_message) : "");
+    loadPixels(p);
+
+    var img = new Image();
+    img.className = "hero";
+    img.alt = "";
+    img.decoding = "async";
+    img.fetchPriority = "high";
+    img.src = p.image_url;
+
+    var wrap = document.createElement("div");
+    wrap.className = "cta-wrap";
+    wrap.innerHTML = '<a class="cta" href="' + esc(wa) + '" rel="noopener">' + WA_ICON + "<span>" + esc(p.button_text || "تواصل معنا") + "</span></a>";
+
+    var link = wrap.firstChild;
+    var w = num(p.btn_w, 88, 35, 100);
+    var x = num(p.btn_x, 50, w / 2, 100 - w / 2);
+    var y = num(p.btn_y, 90, 5, 95);
+    link.style.width = w + "%";
+    link.style.left = x + "%";
+    // keep the button clear of the iPhone home bar when it sits near the bottom
+    link.style.top = "min(" + y + "%, calc(100% - 36px - env(safe-area-inset-bottom)))";
+
+    var bg = document.createElement("div");
+    bg.className = "backdrop";
+    bg.style.backgroundImage = "url(\"" + String(p.image_url).replace(/"/g, "%22") + "\")";
+
+    root.innerHTML = "";
+    document.body.insertBefore(bg, root);
+    root.appendChild(img);
+    root.appendChild(wrap);
+
+    function go(e) {
+      if (e) e.preventDefault();
+      trackContact();
+      // give pixels a moment to send before leaving the page
+      setTimeout(function () { location.href = wa; }, 350);
+    }
+    link.addEventListener("click", go);
+    img.addEventListener("click", go);
+  }
+
+  // ---------- pixels ----------
+  function loadPixels(p) {
+    if (p.snap_pixel_id) {
+      (function (e, t, n) { if (e.snaptr) return; var a = e.snaptr = function () { a.handleRequest ? a.handleRequest.apply(a, arguments) : a.queue.push(arguments) }; a.queue = []; var s = "script"; var r = t.createElement(s); r.async = !0; r.src = n; var u = t.getElementsByTagName(s)[0]; u.parentNode.insertBefore(r, u); })(window, document, "https://sc-static.net/scevent.min.js");
+      snaptr("init", p.snap_pixel_id, {});
+      snaptr("track", "PAGE_VIEW");
+    }
+    if (p.tiktok_pixel_id) {
+      !function (w, d, t) { w.TiktokAnalyticsObject = t; var ttq = w[t] = w[t] || []; ttq.methods = ["page", "track", "identify", "instances", "debug", "on", "off", "once", "ready", "alias", "group", "enableCookie", "disableCookie", "holdConsent", "revokeConsent", "grantConsent"], ttq.setAndDefer = function (t, e) { t[e] = function () { t.push([e].concat(Array.prototype.slice.call(arguments, 0))) } }; for (var i = 0; i < ttq.methods.length; i++) ttq.setAndDefer(ttq, ttq.methods[i]); ttq.instance = function (t) { for (var e = ttq._i[t] || [], n = 0; n < ttq.methods.length; n++) ttq.setAndDefer(e, ttq.methods[n]); return e }, ttq.load = function (e, n) { var r = "https://analytics.tiktok.com/i18n/pixel/events.js", o = n && n.partner; ttq._i = ttq._i || {}, ttq._i[e] = [], ttq._i[e]._u = r, ttq._t = ttq._t || {}, ttq._t[e] = +new Date, ttq._o = ttq._o || {}, ttq._o[e] = n || {}; n = document.createElement("script"); n.type = "text/javascript", n.async = !0, n.src = r + "?sdkid=" + e + "&lib=" + t; e = document.getElementsByTagName("script")[0]; e.parentNode.insertBefore(n, e) }; }(window, document, "ttq");
+      ttq.load(p.tiktok_pixel_id);
+      ttq.page();
+    }
+    if (p.meta_pixel_id) {
+      !function (f, b, e, v, n, t, s) { if (f.fbq) return; n = f.fbq = function () { n.callMethod ? n.callMethod.apply(n, arguments) : n.queue.push(arguments) }; if (!f._fbq) f._fbq = n; n.push = n; n.loaded = !0; n.version = "2.0"; n.queue = []; t = b.createElement(e); t.async = !0; t.src = v; s = b.getElementsByTagName(e)[0]; s.parentNode.insertBefore(t, s) }(window, document, "script", "https://connect.facebook.net/en_US/fbevents.js");
+      fbq("init", p.meta_pixel_id);
+      fbq("track", "PageView");
+    }
+  }
+
+  var tracked = false;
+  function trackContact() {
+    if (tracked) return;
+    tracked = true;
+    try { if (window.snaptr) snaptr("track", "SIGN_UP"); } catch (e) {}
+    try { if (window.ttq) ttq.track("Contact"); } catch (e) {}
+    try { if (window.fbq) fbq("track", "Contact"); } catch (e) {}
+  }
+})();
+</script>
+</body>
+</html>

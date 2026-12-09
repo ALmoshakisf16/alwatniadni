@@ -1,0 +1,16 @@
+# Local deployment state
+.netlify/
+.vercel/
+
+# Dependencies and local tooling
+node_modules/
+
+# Environment secrets
+.env
+.env.*
+!.env.example
+
+# Logs and operating-system files
+*.log
+.DS_Store
+Thumbs.db

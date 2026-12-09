@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>لوحة التحكم — صفحات الهبوط</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/admin/style.css">
+  <script src="/config.js"></script>
+</head>
+<body>
+  <!-- SVG icon sprite -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+    <symbol id="i-edit" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+    <symbol id="i-trash" viewBox="0 0 24 24"><path d="M3 6h18M8 6V4h8v2M19 6l-1 14H6L5 6"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></symbol>
+    <symbol id="i-dup" viewBox="0 0 24 24"><rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/><path d="M14 11v6M11 14h6"/></symbol>
+    <symbol id="i-ext" viewBox="0 0 24 24"><path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/></symbol>
+    <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m21 21-4.3-4.3"/></symbol>
+    <symbol id="i-logout" viewBox="0 0 24 24"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></symbol>
+    <symbol id="i-image" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-5-5L5 21"/></symbol>
+    <symbol id="i-wa" viewBox="0 0 24 24"><path d="M3 21l1.7-5A8.5 8.5 0 1 1 8 19.4Z"/><path d="M9 10c0 3 2 5 5 5l1.2-1.2-2-1-1 .8a4 4 0 0 1-1.8-1.8l.8-1-1-2Z"/></symbol>
+  </svg>
+
+  <!-- Setup notice -->
+  <section id="setup-view" class="center-view" hidden>
+    <div class="auth-card">
+      <h1>الإعداد غير مكتمل</h1>
+      <p class="muted">افتح ملف <code>config.js</code> وضع رابط مشروع Supabase والـ anon key، ثم أعد تحميل الصفحة.</p>
+    </div>
+  </section>
+
+  <!-- Login -->
+  <section id="login-view" class="center-view" hidden>
+    <form id="login-form" class="auth-card" novalidate>
+      <div class="brand-mark" aria-hidden="true"><svg><use href="#i-wa"/></svg></div>
+      <h1>تسجيل الدخول</h1>
+      <p class="muted">لوحة التحكم بصفحات الهبوط</p>
+      <label class="field">
+        <span>البريد الإلكتروني</span>
+        <input type="email" name="email" autocomplete="username" required dir="ltr">
+      </label>
+      <label class="field">
+        <span>كلمة المرور</span>
+        <input type="password" name="password" autocomplete="current-password" required dir="ltr">
+      </label>
+      <p class="form-error" id="login-error" role="alert"></p>
+      <button class="btn btn-primary btn-block" type="submit">دخول</button>
+    </form>
+  </section>
+
+  <!-- Dashboard -->
+  <div id="app-view" hidden>
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="title">
+          <div class="brand-mark sm" aria-hidden="true"><svg><use href="#i-wa"/></svg></div>
+          <div>
+            <h1>صفحات الهبوط</h1>
+            <p class="muted" id="count-label"></p>
+          </div>
+        </div>
+        <div class="topbar-actions">
+          <button class="btn btn-primary" id="new-btn" type="button"><svg class="ic"><use href="#i-plus"/></svg>إنشاء صفحة</button>
+          <button class="btn btn-ghost icon-only" id="logout-btn" type="button" aria-label="تسجيل الخروج" title="تسجيل الخروج"><svg class="ic"><use href="#i-logout"/></svg></button>
+        </div>
+      </div>
+    </header>
+
+    <main class="container">
+      <div class="toolbar">
+        <label class="search">
+          <svg class="ic" aria-hidden="true"><use href="#i-search"/></svg>
+          <input type="search" id="search" placeholder="ابحث بالاسم أو الرقم أو الرابط" aria-label="بحث">
+        </label>
+      </div>
+
+      <div id="list" class="grid" aria-live="polite"></div>
+
+      <div id="empty" class="empty" hidden>
+        <svg class="ic-lg" aria-hidden="true"><use href="#i-image"/></svg>
+        <h2>لا توجد صفحات بعد</h2>
+        <p class="muted">أنشئ أول صفحة هبوط: صورة + رقم واتساب، وخلاص.</p>
+        <button class="btn btn-primary" type="button" data-action="new"><svg class="ic"><use href="#i-plus"/></svg>إنشاء صفحة</button>
+      </div>
+    </main>
+  </div>
+
+  <!-- Create / Edit dialog -->
+  <dialog id="page-dialog" class="sheet" aria-labelledby="dialog-title">
+    <form id="page-form" novalidate>
+      <header class="sheet-head">
+        <h2 id="dialog-title">إنشاء صفحة</h2>
+        <button type="button" class="btn btn-ghost icon-only" data-close aria-label="إغلاق"><svg class="ic"><use href="#i-x"/></svg></button>
+      </header>
+
+      <div class="sheet-body">
+        <div class="form-grid">
+          <div class="col-image">
+            <span class="label">الصورة ومكان الزر <b class="req">*</b></span>
+            <div class="phone" id="dropzone">
+              <input type="file" id="image-input" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+              <img id="image-preview" alt="معاينة الصورة" hidden>
+              <button type="button" class="dz-empty" id="dz-empty">
+                <svg class="ic-lg" aria-hidden="true"><use href="#i-image"/></svg>
+                <strong>اضغط لاختيار صورة</strong>
+                <small>أو اسحبها هنا — يفضّل عرض 1080px</small>
+              </button>
+              <div class="cta-preview" id="cta-preview" role="slider" tabindex="0"
+                   aria-label="مكان الزر: اسحبه أو حرّكه بالأسهم" aria-valuetext="">
+                <svg viewBox="0 0 32 32" aria-hidden="true" fill="currentColor"><path d="M16 3a12 12 0 0 0-10.2 18.3L4 29l7.9-1.7A12 12 0 1 0 16 3Zm5.4 14.5c-.3-.1-1.7-.8-2-.9-.3-.1-.5-.2-.7.1l-.9 1.1c-.2.2-.3.2-.6.1a8 8 0 0 1-4-3.5c-.3-.5.3-.5.8-1.6.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.4s1 2.8 1.2 3c.1.2 2 3.2 5 4.4 1.9.8 2.6.9 3.6.7.6-.1 1.7-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.1-.3-.2-.6-.3Z"/></svg>
+                <span id="cta-preview-text">تواصل معنا</span>
+              </div>
+            </div>
+            <p class="hint drag-hint">اسحب الزر لأي مكان على الصورة</p>
+            <div class="btn-tools">
+              <div class="seg" role="group" aria-label="مكان سريع للزر">
+                <button type="button" class="seg-btn" data-pos="10">أعلى</button>
+                <button type="button" class="seg-btn" data-pos="50">وسط</button>
+                <button type="button" class="seg-btn" data-pos="90">أسفل</button>
+              </div>
+              <label class="range">
+                <span>عرض الزر</span>
+                <input type="range" name="btn_w" min="35" max="100" step="1" value="88">
+              </label>
+            </div>
+            <input type="hidden" name="btn_x" value="50">
+            <input type="hidden" name="btn_y" value="90">
+            <button type="button" class="btn btn-ghost btn-sm" id="change-image" hidden>تغيير الصورة</button>
+            <p class="field-error" data-for="image"></p>
+          </div>
+
+          <div class="col-fields">
+            <label class="field" id="template-field">
+              <span>ابدأ من قالب</span>
+              <select id="template-select"></select>
+              <small class="hint">ينسخ كل الإعدادات من صفحة موجودة: الصورة، الرقم، الرسالة، البكسلات ومكان الزر. غيّر اللي تبغاه بس.</small>
+            </label>
+
+            <label class="field">
+              <span>اسم الصفحة (للتمييز) <b class="req">*</b></span>
+              <input name="name" required maxlength="120" placeholder="مثال: عيادة النور — عرض التبييض">
+              <small class="hint">لا يظهر للزائر، فقط لك في لوحة التحكم.</small>
+              <p class="field-error" data-for="name"></p>
+            </label>
+
+            <label class="field">
+              <span>رقم الواتساب <b class="req">*</b></span>
+              <input name="whatsapp" required inputmode="tel" dir="ltr" placeholder="9665XXXXXXXX">
+              <small class="hint">بالصيغة الدولية مع رمز الدولة، بدون + أو أصفار في البداية.</small>
+              <p class="field-error" data-for="whatsapp"></p>
+            </label>
+
+            <label class="field">
+              <span>رسالة جاهزة <i class="opt">اختياري</i></span>
+              <textarea name="whatsapp_message" rows="2" maxlength="500" placeholder="مرحباً، أبغى أستفسر عن العرض"></textarea>
+            </label>
+
+            <div class="row-2">
+              <label class="field">
+                <span>نص الزر</span>
+                <input name="button_text" maxlength="40" placeholder="تواصل معنا">
+              </label>
+              <label class="field">
+                <span>رابط الصفحة</span>
+                <div class="slug-input" dir="ltr">
+                  <span class="slug-prefix" id="slug-prefix"></span>
+                  <input name="slug" required maxlength="40" pattern="[a-z0-9\-]{3,40}" autocapitalize="off" spellcheck="false">
+                </div>
+                <p class="field-error" data-for="slug"></p>
+              </label>
+            </div>
+
+            <fieldset class="pixels">
+              <legend>البكسلات <i class="opt">اختياري</i></legend>
+              <label class="field pixel snap">
+                <span><i class="dot"></i>Snap Pixel ID</span>
+                <input name="snap_pixel_id" dir="ltr" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" spellcheck="false">
+              </label>
+              <label class="field pixel tiktok">
+                <span><i class="dot"></i>TikTok Pixel ID</span>
+                <input name="tiktok_pixel_id" dir="ltr" placeholder="CXXXXXXXXXXXXXXXXXXX" spellcheck="false">
+              </label>
+              <label class="field pixel meta">
+                <span><i class="dot"></i>Meta Pixel ID</span>
+                <input name="meta_pixel_id" dir="ltr" inputmode="numeric" placeholder="123456789012345" spellcheck="false">
+              </label>
+            </fieldset>
+
+            <label class="switch">
+              <input type="checkbox" name="is_active" checked>
+              <span class="track" aria-hidden="true"></span>
+              <span>الصفحة مفعّلة (تظهر للزوار)</span>
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <footer class="sheet-foot">
+        <p class="form-error" id="form-error" role="alert"></p>
+        <button type="button" class="btn btn-ghost" data-close>إلغاء</button>
+        <button type="submit" class="btn btn-primary" id="save-btn">حفظ</button>
+      </footer>
+    </form>
+  </dialog>
+
+  <!-- Confirm delete -->
+  <dialog id="confirm-dialog" class="confirm" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title">حذف الصفحة؟</h2>
+      <p class="muted" id="confirm-text"></p>
+      <div class="confirm-actions">
+        <button class="btn btn-ghost" value="cancel">إلغاء</button>
+        <button class="btn btn-danger" value="ok">حذف نهائي</button>
+      </div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/admin/app.js"></script>
+</body>
+</html>
